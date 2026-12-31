@@ -172,4 +172,4 @@ evaluation_results/
 # Tool caches
 .testmondata*
 .ruff_cache/
-mutants/
+/mutants/
