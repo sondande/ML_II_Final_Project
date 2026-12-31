@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 from streamlit_webrtc import webrtc_streamer
 
 from bmi import drawing
@@ -22,7 +22,8 @@ def show_upload(model: Predictor) -> None:
     uploaded = st.file_uploader("Upload a photo with a face", type=["jpg", "jpeg", "png"])
     if uploaded is None:
         return
-    photo = Image.open(uploaded).convert("RGB")
+    # A phone stores a portrait sideways with a tag that says so.
+    photo = ImageOps.exif_transpose(Image.open(uploaded)).convert("RGB")
     found = model.predict(photo)
     if found is None:
         st.warning("No face found.")

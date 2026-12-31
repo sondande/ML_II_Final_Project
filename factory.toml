@@ -28,7 +28,4 @@ name = "python-deps"
 run = ["make", "audit"]
 why = "A vulnerable package would ship"
 
-[[checks]]
-name = "verify"
-run = ["make", "verify"]
-why = "The full gate: hooks, security lint, planted faults"
+# The full gate, with the security lint and planted faults, is `make verify`, run before each push.

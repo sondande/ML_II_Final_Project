@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from bmi.pipeline import Predictor
 
@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("photo", type=Path)
     args = parser.parse_args(argv)
     with Image.open(args.photo) as photo:
-        found = Predictor().predict(photo)
+        found = Predictor().predict(ImageOps.exif_transpose(photo))
     if found is None:
         print(json.dumps({"error": "no face found"}))
         return 1

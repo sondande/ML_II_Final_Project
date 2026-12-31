@@ -63,6 +63,17 @@ def test_command_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert "no face found" in capsys.readouterr().out
 
 
+def test_a_photo_tagged_as_sideways_is_turned_upright(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # "rotate 90 degrees clockwise to show"
+    photo = tmp_path / "sideways.jpg"
+    portrait().rotate(90, expand=True).save(photo, exif=exif)
+    assert cli.main([str(photo)]) == 0
+    assert "bmi" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize(("content", "shown"), [("face", "success"), ("blank", "warning"), (None, None)])
 def test_upload_shows_the_answer(
     predictor: Predictor, monkeypatch: pytest.MonkeyPatch, content: str | None, shown: str | None
