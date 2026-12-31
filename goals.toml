@@ -1,0 +1,24 @@
+# How success is measured. `python3 ../workstation/scripts/factory_cli.py goals` measures it.
+
+# 2026-12-31: 5.33 on 684 test faces, from 300 pixel crops, not the original photos.
+[[goal]]
+id = "G1"
+title = "Average error of the estimate on the test split"
+part = "project"
+follows = ["P1", "P2"]
+at_most = 5.5
+unit = "BMI points"
+by_hand = "With the original test photos, run python -m bmi on each and average the absolute error"
+guardrail = "No test photo is dropped from the average except where no face is found"
+
+# 2026-12-31: 0.
+[[goal]]
+id = "G2"
+title = "Planted faults that no test notices"
+part = "tests"
+serves = "G1"
+follows = ["P5"]
+at_most = 0
+unit = "faults"
+measure = ["uv", "run", "--frozen", "python", "tests/mutants/run_mutants.py"]
+guardrail = "Each rule with logic keeps its planted fault"

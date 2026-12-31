@@ -1,0 +1,173 @@
+---
+# Every hook is local and runs a tool pinned in uv.lock, so pre-commit never fetches hook code at commit time.
+# Stages: pre-commit (staged files, fast), commit-msg (subject format), pre-push (full suite, coverage, mutants).
+# `make verify` runs both pre-commit and pre-push stages on all files, and CI runs `make verify`.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+fail_fast: false
+exclude: ^(uv\.lock$|notebooks/|docs/feature-extraction/|research/.*\.py$|models/|\.claude/skills/)
+
+repos:
+  - repo: local
+    hooks:
+      # --- hygiene, all file types ---
+      - id: trailing-whitespace
+        name: trailing whitespace
+        entry: uv run --frozen trailing-whitespace-fixer --markdown-linebreak-ext=md
+        language: unsupported
+        types: [text]
+      - id: end-of-file-fixer
+        name: end of file newline
+        entry: uv run --frozen end-of-file-fixer
+        language: unsupported
+        types: [text]
+      - id: mixed-line-ending
+        name: LF line endings
+        entry: uv run --frozen mixed-line-ending --fix=lf
+        language: unsupported
+        types: [text]
+        exclude: \.(ps1|cmd)$
+      - id: check-merge-conflict
+        name: no merge-conflict markers
+        entry: uv run --frozen check-merge-conflict --assume-in-merge  # also catch markers left after a merge
+        language: unsupported
+        types: [text]
+      - id: check-added-large-files
+        name: no large files
+        entry: uv run --frozen check-added-large-files --maxkb=500
+        language: unsupported
+      - id: check-case-conflict
+        name: no case-only filename clashes
+        entry: uv run --frozen check-case-conflict
+        language: unsupported
+      - id: detect-private-key
+        name: no private keys
+        entry: uv run --frozen detect-private-key
+        language: unsupported
+        types: [text]
+      - id: detect-secrets
+        name: no secrets (baseline)
+        entry: uv run --frozen detect-secrets-hook --baseline .secrets.baseline
+        language: unsupported
+        exclude: ^\.secrets\.baseline$
+
+      # --- data formats ---
+      - id: check-yaml
+        name: YAML parses
+        entry: uv run --frozen check-yaml
+        language: unsupported
+        types: [yaml]
+      - id: yamllint
+        name: YAML lint
+        entry: uv run --frozen yamllint -s
+        language: unsupported
+        types: [yaml]
+      - id: check-json
+        name: JSON parses
+        entry: uv run --frozen check-json
+        language: unsupported
+        types: [json]
+      - id: check-toml
+        name: TOML parses
+        entry: uv run --frozen check-toml
+        language: unsupported
+        types: [toml]
+
+      # --- Markdown ---
+      - id: rumdl
+        name: Markdown lint
+        entry: uv run --frozen rumdl check
+        language: unsupported
+        types: [markdown]
+
+      # --- Python ---
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: unsupported
+        types: [python]
+      - id: ruff-check
+        name: ruff lint (with safe fixes)
+        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
+        language: unsupported
+        types: [python]
+      - id: mypy
+        name: mypy --strict
+        entry: uv run --frozen mypy
+        language: unsupported
+        types: [python]
+        pass_filenames: false
+      - id: bandit
+        name: bandit security lint
+        entry: uv run --frozen bandit -c pyproject.toml -q
+        language: unsupported
+        types: [python]
+        exclude: ^(tests|lint/semgrep)/
+      - id: semgrep
+        name: semgrep (local rules, metrics off)
+        entry: >-
+          env PYTHONUTF8=1 uv run --frozen semgrep scan --metrics off --disable-version-check
+          --config lint/semgrep --error --quiet
+        language: unsupported
+        types: [python]
+        exclude: ^lint/semgrep/
+      - id: semgrep-rule-tests
+        name: semgrep rules catch their planted violations
+        entry: env PYTHONUTF8=1 uv run --frozen semgrep --metrics off --test lint/semgrep
+        language: unsupported
+        files: ^lint/semgrep/
+        pass_filenames: false
+
+      # --- repo contracts ---
+      - id: test-integrity
+        name: no skipped, empty or tautological tests; no deferral markers
+        entry: uv run --frozen python scripts/check_test_integrity.py
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+      - id: pytest-affected
+        name: pytest (tests affected by the change, via testmon)
+        entry: uv run --frozen python scripts/hooks/affected_tests.py
+        language: unsupported
+        pass_filenames: false
+        types: [python]
+
+      # --- commit message ---
+      - id: conventional-commit
+        name: conventional commit subject
+        entry: uv run --frozen python scripts/check_commit_msg.py
+        language: unsupported
+        stages: [commit-msg]
+
+      # --- pre-push: the full gate ---
+      - id: pytest-full-coverage
+        name: full suite, random order, coverage >= 90%
+        entry: uv run --frozen pytest -q --no-testmon --cov --cov-report=term
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]
+      - id: mutants
+        name: hand-picked mutants are all killed
+        entry: uv run --frozen python tests/mutants/run_mutants.py
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]
+      - id: pip-audit
+        name: no known-vulnerable dependencies
+        # Ignored by id, reviewed by 2027-01-31. None is reachable here, and none can be upgraded away:
+        # five are in mcp, which semgrep pins exactly (its MCP server is never run); CVE-2026-137940
+        # is a crash in Pillow's ImageMath, which nothing here calls, with no fixed release yet.
+        entry: >-
+          uv run --frozen pip-audit --progress-spinner off
+          --ignore-vuln CVE-2026-59951
+          --ignore-vuln CVE-2026-116685
+          --ignore-vuln CVE-2026-116684
+          --ignore-vuln CVE-2026-116686
+          --ignore-vuln CVE-2026-115563
+          --ignore-vuln CVE-2026-137940
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]

@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "F=\"${WORKSTATION_HOME:-$CLAUDE_PROJECT_DIR/../workstation}/scripts/factory_cli.py\"; if [ -f \"$F\" ]; then python3 \"$F\" hook; else echo \"factory not found: its hooks are off\" >&2; exit 1; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "F=\"${WORKSTATION_HOME:-$CLAUDE_PROJECT_DIR/../workstation}/scripts/factory_cli.py\"; if [ -f \"$F\" ]; then python3 \"$F\" hook; else echo \"factory not found: its hooks are off\" >&2; exit 1; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "F=\"${WORKSTATION_HOME:-$CLAUDE_PROJECT_DIR/../workstation}/scripts/factory_cli.py\"; if [ -f \"$F\" ]; then python3 \"$F\" hook; else echo \"factory not found: its hooks are off\" >&2; exit 1; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
