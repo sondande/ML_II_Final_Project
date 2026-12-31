@@ -1,0 +1,31 @@
+factory = "4dc44364bd59f4ee99b83301c06046229b954a11"  # pragma: allowlist secret
+packs = ["python"]
+protected = [".github/*"]
+
+# The pack's commands expect tools on PATH. These run the versions locked in uv.lock.
+[[checks]]
+name = "python-format"
+run = ["uv", "run", "--frozen", "ruff", "format", "--check", "."]
+why = "One layout, so a diff shows only what changed"
+
+[[checks]]
+name = "python-lint"
+run = ["uv", "run", "--frozen", "ruff", "check", "."]
+why = "Unused and unsafe code stops at the cause"
+
+[[checks]]
+name = "python-types"
+run = ["uv", "run", "--frozen", "mypy"]
+why = "A wrong type is found before it runs"
+
+[[checks]]
+name = "python-test"
+run = ["uv", "run", "--frozen", "pytest", "-q", "--no-testmon"]
+why = "Behaviour that changed without anyone meaning it"
+
+[[checks]]
+name = "python-deps"
+run = ["make", "audit"]
+why = "A vulnerable package would ship"
+
+# The full gate, with the security lint and planted faults, is `make verify`, run before each push.

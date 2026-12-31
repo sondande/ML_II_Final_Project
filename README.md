@@ -1,73 +1,50 @@
-# Real-Time BMI Prediction – Final Project for Machine Learning II
+# BMI from a face
 
-This project demonstrates real-time Body Mass Index (BMI) prediction using facial images or webcam input. It combines face embeddings, demographic prediction, and facial landmark geometry into a multimodal regression pipeline powered by XGBoost.
+The final project for Machine Learning II: estimate body mass index from an uploaded photo or a webcam.
 
----
+It is a class project, not a medical tool. On its test set it was off by about 5 BMI points on average, and explained under half of the variation. About 9 in 10 of the faces it learned from were labelled white, so expect worse for other people. The race, gender and age it uses as inputs are a network's guesses.
 
-## Setup Instructions
+## Run it
 
-### Python Version (Recommended)
-**Python 3.10.17**  
-Using other versions may lead to compatibility issues with some packages (e.g., `dlib`, `torch`, `streamlit_webrtc`).
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and every pinned package.
 
-### Quick Use:
-
-Run the following
-```python
-sh run_app.sh
+```sh
+make sync
+make run                              # the web app
+uv run python -m bmi photo.jpg        # one estimate in the terminal
 ```
 
-### Create and Activate Virtual Environment
+The first run downloads the face-embedding weights (107 MB) from GitHub.
 
-```bash
-# Create environment
-python3 -m venv streamlit-bmi
+On Streamlit Community Cloud, set the entry point to `streamlit_app.py` and pick Python 3.12. It installs from `uv.lock`. The webcam uses a public STUN server, and some networks need a TURN server as well.
 
-# Activate environment
-source streamlit-bmi/bin/activate
+## How it works
 
-# Install dependencies
-pip install -r requirements.txt
+1. dlib finds the face and cuts a 300 pixel aligned copy.
+2. FairFace (ResNet34) guesses race, gender and age from that copy.
+3. dlib measures eleven distances and ratios between 68 landmarks on it.
+4. MTCNN and InceptionResnetV1 (VGGFace2) turn the photo into 512 numbers.
+5. XGBoost takes all 535 numbers and returns the estimate.
 
-### run app
-streamlit run Final_App.py
-```
+The order of the inputs is in [features.py](src/bmi/features.py). The measured effect of preparing a photo as training did is in [research 0001](research/0001-serving-matches-training.md).
 
-### Features
-Real-time webcam BMI prediction via facial analysis.
+## The class work
 
-Upload mode for predicting BMI from static images.
+| File | What it was |
+|---|---|
+| [Final_Model_Train.ipynb](notebooks/Final_Model_Train.ipynb) | Trained the model the app uses |
+| [bmi_feature_extraction.ipynb](notebooks/bmi_feature_extraction.ipynb) | Regression on the face measurements alone |
+| [xgboost_pipeline.ipynb](notebooks/xgboost_pipeline.ipynb) | Regression on the embedding alone |
+| [mlp_approach_with_extended_features.ipynb](notebooks/mlp_approach_with_extended_features.ipynb) | A neural network instead of XGBoost |
+| [tensor_model_training.ipynb](notebooks/tensor_model_training.ipynb) | An earlier neural network |
+| [Feature extraction](docs/feature-extraction/README.md) | The script that measured the training faces |
 
-Combines facial embeddings, demographic predictions, and geometric features.
+The notebooks need the photos and labels, which are not in this repository.
 
-Uses:
+## Working on it
 
-MTCNN: for face detection
+`make hooks` once, then `make verify` before you call a change done. Agents start at [AGENTS.md](AGENTS.md). The rules that settle choices are in [PRINCIPLES.md](PRINCIPLES.md), and the measures of success in [goals.toml](goals.toml).
 
-InceptionResnetV1 (VGGFace2): for facial embeddings
+This project runs on the coding factory from the private `workstation` repository, cloned beside it. Without it, the Claude Code hooks say they are off, and everything above still works.
 
-FairFace ResNet34: for race, age, and gender inference
-
-dlib: for 68-point landmark extraction
-
-XGBoost: for regression modeling
-
-Facial landmarks and bounding box displayed on all detected faces.
-
-Prediction once every 5 seconds during live streaming.
-
-
-### File Descriptions 
-
-Final_App.py = Main Streamlit app with webcam + upload support for real-time BMI prediction.
-
-requirements.txt = Lists all necessary packages to recreate the environment.
-
-saved_models/best_bmi_model_xgboost.joblib	 = Trained XGBoost regressor model.
-
-FairFace/fair_face_models/res34_fair_align_multi_4_20190809.pt = FairFace ResNet34 model weights for age, race, gender classification.
-
-
-dlib_models/shape_predictor_68_face_landmarks.dat = Pretrained dlib model for extracting 68 facial landmarks.
-
-## Information of Feature extraction used for final model, read BMI/Feature_Extracton_README.md
+Continuous integration is written in [ci/verify.yml](ci/verify.yml). To turn it on, move it to `.github/workflows/`.

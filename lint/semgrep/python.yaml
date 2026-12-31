@@ -1,0 +1,48 @@
+---
+rules:
+  - id: subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: shell=True hands the command to a shell; pass an argv list instead.
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+
+  - id: no-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval/exec run arbitrary code; parse the input instead.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: text-io-without-encoding
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Text I/O without encoding= uses the platform default (cp1252 on Windows), so the same
+      file reads differently on Windows and WSL. Pass encoding="utf-8".
+    pattern-either:
+      - patterns:
+          - pattern: $P.read_text(...)
+          - pattern-not: $P.read_text(..., encoding=$E, ...)
+      - patterns:
+          - pattern: $P.write_text(...)
+          - pattern-not: $P.write_text(..., encoding=$E, ...)
+      - patterns:
+          - pattern: open($F, ...)
+          - pattern-not: open($F, ..., encoding=$E, ...)
+          - pattern-not: open($F, "rb", ...)
+          - pattern-not: open($F, "wb", ...)
+
+  - id: generated-file-written-without-lf
+    languages: [python]
+    severity: ERROR
+    message: >-
+      write_text translates \n to \r\n on Windows, so generated files drift between platforms.
+      Use open(path, "w", encoding="utf-8", newline="\n").
+    paths:
+      include: ["scripts/"]
+    patterns:
+      - pattern: $P.write_text(...)
+      - pattern-not: $P.write_text(..., newline=$N, ...)

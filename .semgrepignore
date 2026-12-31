@@ -1,0 +1,6 @@
+.venv/
+mutants/
+lint/semgrep/
+notebooks/
+docs/feature-extraction/
+research/*.py

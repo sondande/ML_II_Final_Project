@@ -1,0 +1,4 @@
+title = "torch 2.6 and later refuse weights saved in the old format"
+match = "weights_only=True`* with a checkpoint that is not in the zipfile format"
+cause = "torch.load now defaults to weights_only, and facenet-pytorch 2.6.0 ships and downloads old-format files."
+fix = "Verify the file, then load it inside assets.full_unpickling(). Do not set the variable for the whole process."
