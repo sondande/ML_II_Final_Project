@@ -2,10 +2,12 @@
 
 A static web page that runs the whole model in the browser. The photo never leaves the device. Why it is built this way, and what was measured, is in [research 0002](../research/0002-model-runs-in-the-phone-browser.md).
 
+Live at <https://sondande.github.io/ML_II_Final_Project/>.
+
 ## Host it free on GitHub Pages
 
 1. On GitHub, open the repository's Settings, then Pages.
-2. Under Build and deployment, choose Deploy from a branch, pick the branch and the `/ (root)` folder, and save.
+2. Under Build and deployment, choose Deploy from a branch, pick `main` and the `/ (root)` folder, and save.
 3. After a minute or two the app is at `https://<user>.github.io/<repository>/`.
 
 The root folder matters: the page reads the models from `models/`.

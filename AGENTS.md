@@ -23,6 +23,7 @@ The first run downloads the face-embedding weights (107 MB) from GitHub.
 | `src/bmi/pipeline.py` | Photo to estimate |
 | `streamlit_app.py` | The web app |
 | `web/` | The same pipeline as a static page that runs on a phone |
+| `docs/handoff-ios-app.md` | Plan for the iPhone app with an on-device language model |
 | `models/` | Model files, each pinned by hash in `src/bmi/assets.py` |
 | `notebooks/` | The class work, kept as it was run. Not linted, and it needs data that is not here |
 
