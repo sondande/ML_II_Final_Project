@@ -173,3 +173,6 @@ evaluation_results/
 .testmondata*
 .ruff_cache/
 /mutants/
+
+# Browser tools
+node_modules/

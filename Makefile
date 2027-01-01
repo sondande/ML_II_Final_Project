@@ -5,6 +5,7 @@ RUN := uv run --frozen
 
 sync:
 	uv sync --frozen
+	npm ci --ignore-scripts
 
 run:
 	$(RUN) streamlit run streamlit_app.py
@@ -14,12 +15,16 @@ lint:
 	$(RUN) ruff format --check .
 	$(RUN) yamllint -s .pre-commit-config.yaml .yamllint.yaml lint ci
 	$(RUN) rumdl check .
+	$(RUN) clang-format --dry-run -Werror web/wasm/face.cpp
+	$(RUN) shellcheck web/wasm/build.sh
+	npm run lint
 
 typecheck:
 	$(RUN) mypy
+	npm run types
 
 security:
-	$(RUN) bandit -c pyproject.toml -q -r src scripts streamlit_app.py
+	$(RUN) bandit -c pyproject.toml -q -r src scripts streamlit_app.py web/tools
 	$(RUN) semgrep scan --metrics off --disable-version-check --config lint/semgrep --error --quiet .
 	$(RUN) semgrep --metrics off --test lint/semgrep
 
@@ -27,6 +32,8 @@ test-fast:
 	$(RUN) python scripts/hooks/affected_tests.py
 
 test:
+	npm run test
+	npm run build
 	$(RUN) pytest -q --no-testmon --cov --cov-report=term
 
 integrity:
@@ -37,6 +44,7 @@ mutants:
 
 audit:
 	$(RUN) pre-commit run pip-audit --all-files --hook-stage manual
+	npm audit --omit=dev --audit-level=high
 
 hooks:
 	$(RUN) pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push

@@ -6,7 +6,7 @@ It is a class project, not a medical tool. On its test set it was off by about 5
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and every pinned package.
+You need [uv](https://docs.astral.sh/uv/), which installs Python 3.12 and every pinned package, and Node 22 for the phone app's checks.
 
 ```sh
 make sync
@@ -17,6 +17,10 @@ uv run python -m bmi photo.jpg        # one estimate in the terminal
 The first run downloads the face-embedding weights (107 MB) from GitHub.
 
 On Streamlit Community Cloud, set the entry point to `streamlit_app.py` and pick Python 3.12. It installs from `uv.lock`. The webcam uses a public STUN server, and some networks need a TURN server as well.
+
+## On a phone
+
+The same model also runs as a web page, entirely on the phone, with free hosting on GitHub Pages. See [the phone app](web/README.md).
 
 ## How it works
 

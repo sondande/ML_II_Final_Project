@@ -52,6 +52,29 @@ EMBEDDING = Asset(
     "20180402-114759-vggface2.pt",
     "281cebca8662831adb987a874bdcb36e73f5b1c6dc5ee5878f305e985625d99b",  # pragma: allowlist secret
 )
+# The same networks as ONNX files for the browser, written by web/tools/export_models.py.
+BROWSER = {
+    "pnet": Asset(
+        "web/pnet.onnx",
+        "e26c106500ff0843b0cde1c7e107a6dfc1d95653ffafa63f9287c1132ac61bd1",  # pragma: allowlist secret
+    ),
+    "rnet": Asset(
+        "web/rnet.onnx",
+        "abc0c019ab35d8f61e64bc5bd0063db92c3665c6bad706a4bbd19e6736fbc780",  # pragma: allowlist secret
+    ),
+    "onet": Asset(
+        "web/onet.onnx",
+        "54162cbb8c9524d15ea5a50cd4e3c54e85bfb31c5fbad0fef496b8ccfc8f0e89",  # pragma: allowlist secret
+    ),
+    "embedding": Asset(
+        "web/embedding.onnx",
+        "292a3bd2f6b49653503c6dde3a8b03d78f31cf2d32f0be04fe4959d6ce515811",  # pragma: allowlist secret
+    ),
+    "fairface": Asset(
+        "web/fairface.onnx",
+        "3c4eef1008154c22d94707812f2c1738ea64e222169dd4918ebb2f1462511af4",  # pragma: allowlist secret
+    ),
+}
 EMBEDDING_URL = f"https://github.com/timesler/facenet-pytorch/releases/download/v2.2.9/{EMBEDDING.filename}"
 
 

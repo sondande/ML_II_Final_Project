@@ -5,7 +5,7 @@
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 fail_fast: false
-exclude: ^(uv\.lock$|notebooks/|docs/feature-extraction/|research/.*\.py$|models/|\.claude/skills/)
+exclude: ^(uv\.lock$|notebooks/|docs/feature-extraction/|research/.*\.py$|models/|web/vendor/|\.claude/skills/)
 
 repos:
   - repo: local
@@ -49,7 +49,8 @@ repos:
         name: no secrets (baseline)
         entry: uv run --frozen detect-secrets-hook --baseline .secrets.baseline
         language: unsupported
-        exclude: ^\.secrets\.baseline$
+        # web/assets.json is a list of public file hashes.
+        exclude: ^(\.secrets\.baseline|web/assets\.json|package-lock\.json)$
 
       # --- data formats ---
       - id: check-yaml
@@ -118,6 +119,30 @@ repos:
         files: ^lint/semgrep/
         pass_filenames: false
 
+      # --- the browser app: JavaScript, C++, shell ---
+      - id: eslint
+        name: eslint
+        entry: npm run lint
+        language: unsupported
+        files: ^(web/.*\.m?js|eslint\.config\.js)$
+        pass_filenames: false
+      - id: tsc
+        name: JavaScript types (tsc over JSDoc)
+        entry: npm run types
+        language: unsupported
+        files: ^(web/.*\.m?js|tsconfig\.json)$
+        pass_filenames: false
+      - id: clang-format
+        name: C++ format
+        entry: uv run --frozen clang-format --dry-run -Werror
+        language: unsupported
+        types: [c++]
+      - id: shellcheck
+        name: shell lint
+        entry: uv run --frozen shellcheck
+        language: unsupported
+        types: [shell]
+
       # --- repo contracts ---
       - id: test-integrity
         name: no skipped, empty or tautological tests; no deferral markers
@@ -147,9 +172,23 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push, manual]
+      - id: web-tests
+        name: browser app tests and site check
+        entry: sh -c 'npm run test && npm run build'
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]
       - id: mutants
         name: hand-picked mutants are all killed
         entry: uv run --frozen python tests/mutants/run_mutants.py
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push, manual]
+      - id: npm-audit
+        name: no known-vulnerable JavaScript in what is served
+        entry: npm audit --omit=dev --audit-level=high
         language: unsupported
         pass_filenames: false
         always_run: true

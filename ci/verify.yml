@@ -18,5 +18,5 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           enable-cache: false
-      - run: uv sync --frozen
+      - run: make sync
       - run: make verify

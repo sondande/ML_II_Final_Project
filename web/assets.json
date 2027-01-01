@@ -1,0 +1,30 @@
+{
+  "pnet": {
+    "path": "../models/web/pnet.onnx",
+    "sha256": "e26c106500ff0843b0cde1c7e107a6dfc1d95653ffafa63f9287c1132ac61bd1"
+  },
+  "rnet": {
+    "path": "../models/web/rnet.onnx",
+    "sha256": "abc0c019ab35d8f61e64bc5bd0063db92c3665c6bad706a4bbd19e6736fbc780"
+  },
+  "onet": {
+    "path": "../models/web/onet.onnx",
+    "sha256": "54162cbb8c9524d15ea5a50cd4e3c54e85bfb31c5fbad0fef496b8ccfc8f0e89"
+  },
+  "embedding": {
+    "path": "../models/web/embedding.onnx",
+    "sha256": "292a3bd2f6b49653503c6dde3a8b03d78f31cf2d32f0be04fe4959d6ce515811"
+  },
+  "fairface": {
+    "path": "../models/web/fairface.onnx",
+    "sha256": "3c4eef1008154c22d94707812f2c1738ea64e222169dd4918ebb2f1462511af4"
+  },
+  "landmarks": {
+    "path": "../models/shape_predictor_68_face_landmarks.dat",
+    "sha256": "fbdc2cb80eb9aa7a758672cbfdda32ba6300efe9b6e6c7a299ff7e736b11b92f"
+  },
+  "regressor": {
+    "path": "../models/bmi_xgboost.json",
+    "sha256": "63f9bdba725d0f4f0ab091170fd3c0a82e8b48d3f7268565ff0c9a46bcc68ffb"
+  }
+}

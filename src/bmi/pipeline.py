@@ -20,6 +20,9 @@ from bmi import assets, features
 MAX_SIDE = 800
 CHIP_SIZE = 300
 CHIP_PADDING = 0.25
+# The face aligner's answer moves with the size of the photo. The browser app has to shrink large
+# photos to fit in a phone's memory, so both shrink to the same size (research/0002).
+ALIGN_SIDE = 1600
 
 FAIRFACE_INPUT = transforms.Compose(
     [
@@ -68,7 +71,9 @@ class Predictor:
         small.thumbnail((MAX_SIDE, MAX_SIDE))
         pixels = np.array(small)
         found = self._detect(pixels, 1)
-        aligned = self._align(photo)
+        large = photo.copy()
+        large.thumbnail((ALIGN_SIDE, ALIGN_SIDE))
+        aligned = self._align(large)
         if not found or aligned is None:
             return None
         face = max(found, key=lambda rect: rect.area())
