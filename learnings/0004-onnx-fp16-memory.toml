@@ -1,0 +1,4 @@
+title = "onnxruntime-web holds fp16 weights as float32 after loading"
+match = "RangeError: Out of memory|Aborted\\(\\). Build with -sASSERTIONS"
+cause = "Graph optimization folds the Cast from fp16 when the session is created, so the weights stay in memory expanded."
+fix = "Create the session with graphOptimizationLevel 'disabled'."

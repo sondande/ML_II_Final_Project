@@ -1,0 +1,4 @@
+title = "A JavaScript port of MTCNN picks another box than Python"
+match = "web/tools/compare\\.py|only one did [1-9]"
+cause = "PyTorch does the box arithmetic in float32, and NumPy's suppression takes the last of tied scores. JavaScript uses float64 and a stable sort that takes the first."
+fix = "Round box arithmetic with Math.fround and reverse the candidates before sorting. Then trace each network's inputs on one differing photo."

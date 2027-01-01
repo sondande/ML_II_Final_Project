@@ -1,5 +1,5 @@
 factory = "4dc44364bd59f4ee99b83301c06046229b954a11"  # pragma: allowlist secret
-packs = ["python"]
+packs = ["python", "typescript"]
 protected = [".github/*"]
 
 # The pack's commands expect tools on PATH. These run the versions locked in uv.lock.

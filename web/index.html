@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#111111" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self'"
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>BMI from a face</title>
+  </head>
+  <body>
+    <main>
+      <h1>BMI estimate from a face</h1>
+      <p class="note">
+        A class project, not a medical tool. On its test set it was off by about 5 BMI points on
+        average, and it saw few people who were not white. Photos stay on this device.
+      </p>
+      <label class="button">Take a photo<input type="file" accept="image/*" capture="user" /></label>
+      <label class="button">Choose a photo<input type="file" accept="image/*" /></label>
+      <p id="status" role="status"></p>
+      <canvas id="canvas" hidden></canvas>
+    </main>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

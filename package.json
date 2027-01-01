@@ -1,0 +1,22 @@
+{
+  "name": "bmi-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint web",
+    "types": "tsc --noEmit",
+    "test": "node --test web/test/*.test.mjs",
+    "build": "node web/tools/check-site.mjs",
+    "vendor": "cp node_modules/onnxruntime-web/dist/ort.wasm.min.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm web/vendor/"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "7.1.2"
+  }
+}

@@ -36,6 +36,9 @@ dev = [
     "detect-secrets==1.5.0",
     "pip-audit==2.10.1",
     "scikit-image",
+    "onnx>=1.24.0",
+    "clang-format>=23.1.8",
+    "shellcheck-py>=0.12.0.1",
 ]
 
 [build-system]
@@ -72,6 +75,7 @@ ignore = [
 "tests/**" = ["S101", "S603", "PLR0913", "ANN"]
 "tests/mutants/run_mutants.py" = ["T201", "S603"]
 "scripts/**" = ["T201"]
+"web/tools/**" = ["T201"]
 "scripts/hooks/**" = ["T201", "S603"]
 "src/bmi/__main__.py" = ["T201"]  # a CLI prints its answer
 
@@ -82,13 +86,13 @@ line-ending = "lf"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src", "scripts", "tests", "streamlit_app.py"]
-mypy_path = "src:.:tests"
+files = ["src", "scripts", "tests", "streamlit_app.py", "web/tools"]
+mypy_path = "src:.:tests:web/tools"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 # These ship no types.
-module = ["dlib", "facenet_pytorch", "skimage", "skimage.*", "torchvision", "torchvision.*"]
+module = ["onnx", "onnx.*", "dlib", "facenet_pytorch", "skimage", "skimage.*", "torchvision", "torchvision.*"]
 ignore_missing_imports = true
 follow_untyped_imports = false
 
@@ -111,7 +115,7 @@ markers = [
 branch = true
 # A file named in `source` is taken for a module and imported early, which loads torch twice.
 source = ["."]
-omit = [".venv/*", "tests/*", "research/*", "docs/*", "mutants/*"]
+omit = ["node_modules/*", ".venv/*", "tests/*", "research/*", "docs/*", "mutants/*"]
 patch = ["subprocess"]
 
 [tool.coverage.report]
